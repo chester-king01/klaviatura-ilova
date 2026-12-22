@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8">
-<title>Klaviatura mashqi</title>
+<title>FastKeys</title>
 <meta name="claude:search" content="O'zbek tilidagi klaviatura trenajyori: o'n barmoq bilan ko'r-ko'rona yozishni o'rgatadi. Foydalanuvchi mashq tanlaydi, matnni teradi, ekrandagi klaviatura va qo'llar qaysi barmoq bosishini ko'rsatadi, oxirida tezlik va aniqlik chiqadi. Touch typing tutor in Uzbek Latin with a cream backlit keyboard of round slate-grey keys, finger-colour dots and drawn hands.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Quicksand:wght@700&family=Rubik:wght@400;500;700&display=swap">
@@ -72,7 +72,7 @@ main{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
-<header><div><h1>Klaviatura mashqi</h1><p id="name"></p></div>
+<header><div><h1>FastKeys</h1><p id="name"></p></div>
 <button id="full" hidden>To'liq ekran</button>
 <dl id="stats"><div><dt>belgi/daqiqa</dt><dd id="sp">0</dd></div><div><dt>aniqlik</dt><dd id="ac">100%</dd></div><div><dt>xato</dt><dd id="er">0</dd></div><div><dt>vaqt</dt><dd id="tm">0:00</dd></div></dl></header>
 <section id="panel" aria-label="Mashq">
@@ -218,6 +218,8 @@ addEventListener('keydown',e=>{if(e.ctrlKey&&!e.altKey||e.metaKey||e.isComposing
  const k=read(e);if(k.length!==1)return;e.preventDefault();if(root.classList.contains('touch')){root.classList.remove('touch');aim()}if(e.repeat)return;$('cover').hidden=true;
  const caps=e.getModifierState('CapsLock');type(k);if(S.end)return;
  $('note').hidden=!(caps||S.alt);$('note').textContent=caps?"Caps Lock yoqilgan. Uni o'chiring.":"Klaviatura tili lotincha emas. Mashq ishlayveradi, lekin inglizcha yoki o'zbekcha lotin tartibiga o'tgan ma'qul."});
+// oxirgi harfni bosgan barmoqning 'click'i endi chiqqan natija tugmasiga tushib ketmasin
+addEventListener('click',e=>{if(S?.end&&now()-S.endAt<500){e.preventDefault();e.stopPropagation()}},true);
 $('kb').addEventListener('pointerdown',e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(c)type(c,true)});
 if(root.classList.contains('touch')){$('sum').insertAdjacentHTML('beforebegin','<p>Mashqlar kompyuter klaviaturasi uchun. Telefonda ekrandagi tugmalarni bosib sinab ko\'rishingiz mumkin.</p>')}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S.end||S.l.id==='warm'?{id:S.l.id}:{id:S.l.id,k:S.l.k,n:S.l.n,d:S.l.d,text:S.text,pos:S.pos,miss:S.miss,bad:S.bad,err:S.err,el:elapsed()});
