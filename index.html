@@ -75,6 +75,7 @@ main{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-
 dialog{border:0;border-radius:14px;background:var(--panel);color:var(--pink);padding:22px;width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 6px;font-size:24px;line-height:1.2}dialog p{margin:0 0 14px}dialog label{display:block;font-weight:500;margin-bottom:6px}
 dialog input{width:100%;font:500 18px Rubik,system-ui,sans-serif;min-height:48px;padding:8px 12px;border:2px solid var(--dim);border-radius:10px;background:var(--card);color:var(--pink)}
+#nm fieldset{border:0;padding:0;margin:16px 0 0}#nm legend{font-weight:500;padding:0;margin-bottom:6px}#nm fieldset div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#nm fieldset label{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:8px 14px;border:2px solid var(--dim);border-radius:10px;background:var(--card);cursor:pointer}#nm fieldset label:has(:checked){border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}#nm fieldset input{width:20px;height:20px;min-height:0;margin:0;accent-color:#c77700}#done .say{font-size:19px;font-weight:500;margin:6px 0 0}
 #nm #nerr{color:var(--err);margin:8px 0 0}#nm .row{margin-top:16px}#cert{width:min(900px,calc(100% - 24px))}#cert img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:14px}#who{margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -94,12 +95,12 @@ dialog input{width:100%;font:500 18px Rubik,system-ui,sans-serif;min-height:48px
 <div id="hands" aria-hidden="true"></div>
 </main>
 <section id="lower"><div class="in">
-<h2>150 bosqich</h2><p id="sum"></p><div class="row" id="who"><span>Ism: <b id="whon"></b></span><button id="nedit">Ismni o'zgartirish</button><button class="go" id="copen" hidden>Sertifikatni ochish</button></div><button id="warmb">Avval qo'l chigalini yozish</button><div id="tabs"></div><p id="gd"></p><div id="list"></div>
+<h2>150 bosqich</h2><p id="sum"></p><div class="row" id="who"><span>Ism: <b id="whon"></b></span><button id="nedit">Ism yoki jinsni o'zgartirish</button><button class="go" id="copen" hidden>Sertifikatni ochish</button></div><button id="warmb">Avval qo'l chigalini yozish</button><div id="tabs"></div><p id="gd"></p><div id="list"></div>
 <h3>To'g'ri o'tirish</h3>
 <ul id="tips"><li>Ko'rsatkich barmoqlarni F va J ustiga qo'ying: ularda bo'rtma chiziq bor.</li><li>Har bosishdan keyin barmoqni asosiy qatorga qaytaring.</li><li>Klaviaturaga emas, ekranga qarang. Avval aniqlik, keyin tezlik.</li><li>Bilaklar to'g'ri, yelkalar bo'sh tursin. Og'riq sezsangiz, to'xtab dam oling.</li></ul>
 <button id="reset">Natijalarni o'chirish</button>
 </div></section>
-<dialog id="nm" aria-labelledby="nmt"><form id="nf" novalidate><h2 id="nmt">Ism va familiyangiz</h2><p>150 bosqichdan o'tganingizda sertifikatga shu ism yoziladi.</p><label for="ni">Ism va familiya</label><input id="ni" maxlength="60" autocomplete="name" placeholder="Ism Familiya" aria-describedby="nerr"><p id="nerr" role="alert" hidden>Ism va familiyani to'liq, faqat harflar bilan yozing.</p><div class="row"><button class="go">Saqlash</button><button type="button" id="nx" hidden>Bekor qilish</button></div></form></dialog>
+<dialog id="nm" aria-labelledby="nmt"><form id="nf" novalidate><h2 id="nmt">Tanishib olaylik</h2><p>150 bosqichdan o'tganingizda sertifikatga shu ism yoziladi.</p><label for="ni">Ism va familiya</label><input id="ni" maxlength="60" autocomplete="name" placeholder="Ism Familiya" aria-describedby="nerr"><fieldset><legend>Jinsingiz</legend><div><label><input type="radio" name="jins" value="a">Ayol</label><label><input type="radio" name="jins" value="e">Erkak</label></div></fieldset><p id="nerr" role="alert" hidden></p><div class="row"><button class="go">Saqlash</button><button type="button" id="nx" hidden>Bekor qilish</button></div></form></dialog>
 <dialog id="cert" aria-labelledby="ct"><h2 id="ct">Sertifikatingiz</h2><img id="cimg" alt=""><p id="chow"></p><div class="row"><button class="go" id="cdl">Yuklab olish</button><button id="cx">Yopish</button></div></dialog>
 <script>{
 const $=i=>document.getElementById(i);
@@ -222,12 +223,16 @@ $('hands').innerHTML=hand(0)+hand(1);
 let save={};try{save=JSON.parse(localStorage.getItem('km.v1'))||{}}catch{}
 const store=()=>{try{localStorage.setItem('km.v1',JSON.stringify(save))}catch{}if(tg?.isVersionAtLeast('6.9'))tg.CloudStorage.setItem('km_v2',JSON.stringify(Object.fromEntries(Object.entries(save).map(([k,o])=>[k,[o.v||0,o.a||0,o.s||0,o.r||0]]))))};
 // Ism: shu qurilmada va Telegram bulutida saqlanadi, boshqa joyga yuborilmaydi
-let who='';try{who=localStorage.getItem('km.ism')||''}catch{}
+let who='',jins='';try{who=localStorage.getItem('km.ism')||'';jins=localStorage.getItem('km.jins')||''}catch{}
+// Maqtovlar: [dalda, yaxshi, a'lo]; a: ayol, e: erkak. Botdagi maqtov.py bilan bir xil
+const MAQTOV={"a": [["Hechqisi yo'q, xonim. Shoshilmang, albatta uddalaysiz!", "Har bir gul o'z vaqtida ochiladi. Yana bir urinib ko'ring!", "Sabrli xonimga hamma ish bo'ysunadi. Yana bir bor yozing.", "Xato ham o'rganishning bir qismi, malikam. Davom eting!"], ["Barakalla, xonim! Juda chiroyli natija.", "Yashang! Qo'llaringiz tobora chaqqon bo'lyapti, xonim.", "Zo'r ketyapsiz, malikam! Shu zaylda davom eting.", "Ofarin! Mehnatingiz gullab, meva beryapti.", "Aqlli va chaqqon xonim ekansiz, balli!"], ["Ofarin, xonim! Qo'lingiz gul ekan!", "Barmoqlaringiz klaviaturada raqsga tushyapti, malikam!", "Qoyil, xonim! Juda aniq va ravon, ko'z tegmasin!", "Siz haqiqiy klaviatura malikasisiz!", "Chevarning qo'lidek aniq va nafis ish, barakalla!"]], "e": [["Hechqisi yo'q, polvon. Yiqilgan kurashga to'ymas, yana urining!", "Azamat odam bir xatodan to'xtamaydi. Yana bir bor yozing.", "Bo'sh kelmang, og'ayni! Keyingisi albatta yaxshi chiqadi.", "Tomchi toshni teshadi. Sabr qiling, uddalaysiz!"], ["Balli, azamat! Zo'r natija.", "Barakalla, polvon! Kuchingiz oshib boryapti.", "Yashang, og'ayni! Shu zaylda davom eting.", "Mard mehnatidan bilinadi, qoyil!", "Bo'sh kelmayapsiz, azamat! Ustalikka oz qoldi."], ["Qoyil, azamat! Juda aniq va ravon!", "Mana bu boshqa gap! Haqiqiy ustasiz, og'ayni!", "Balli, polvon! Klaviatura sizga bo'ysundi!", "Mergan ekansiz, zarbalaringiz nishonda!", "Yashang, sherim! A'lo natija!"]]};
+let gap0='';const maqtov=n=>gap0=rnd((MAQTOV[jins]?.[n-1]||['']).filter(g=>g!==gap0||!g));
 const ism=s=>{s=s.replace(/[ʻʼ‘’`´]/g,"'").replace(/\s+/g,' ').trim();return s.length<=60&&/^[\p{L}\p{M}' .-]+$/u.test(s)&&s.split(' ').filter(x=>/\p{L}{2}/u.test(x)).length>1?s:''};
-function setWho(s,cloud){who=s;try{localStorage.setItem('km.ism',s)}catch{}if(cloud&&tg?.isVersionAtLeast('6.9'))tg.CloudStorage.setItem('km_ism',s);$('whon').textContent=s;if($('nm').open)$('nm').close()}
-function askWho(){const u=tg?.initDataUnsafe?.user;if(!$('ni').value)$('ni').value=who||[u?.first_name,u?.last_name].filter(Boolean).join(' ');$('nx').hidden=!who;$('nerr').hidden=true;if(!$('nm').open)$('nm').showModal();$('ni').focus()}
-$('nf').onsubmit=e=>{e.preventDefault();const s=ism($('ni').value);if(s)setWho(s,true);else{$('nerr').hidden=false;$('ni').focus()}};
-$('nm').addEventListener('cancel',e=>{if(!who)e.preventDefault()});$('nm').addEventListener('close',()=>{if(!who)askWho()});
+const known=()=>who&&jins,cloudWho=()=>{if(tg?.isVersionAtLeast('6.9')){tg.CloudStorage.setItem('km_ism',who);tg.CloudStorage.setItem('km_jins',jins)}};
+function setWho(s,j,cloud){who=s;jins=j;try{localStorage.setItem('km.ism',s);localStorage.setItem('km.jins',j)}catch{}if(cloud)cloudWho();$('whon').textContent=s;if($('nm').open)$('nm').close()}
+function askWho(){const u=tg?.initDataUnsafe?.user;if(!$('ni').value)$('ni').value=who||[u?.first_name,u?.last_name].filter(Boolean).join(' ');document.getElementsByName('jins').forEach(r=>r.checked=r.value===jins);$('nx').hidden=!known();$('nerr').hidden=true;if(!$('nm').open)$('nm').showModal();$('ni').focus()}
+$('nf').onsubmit=e=>{e.preventDefault();const s=ism($('ni').value),j=$('nf').querySelector('[name=jins]:checked')?.value;if(s&&j)return setWho(s,j,true);$('nerr').textContent=s?'Jinsingizni tanlang.':"Ism va familiyani to'liq, faqat harflar bilan yozing.";$('nerr').hidden=false;(s?$('nf').querySelector('[name=jins]'):$('ni')).focus()};
+$('nm').addEventListener('cancel',e=>{if(!known())e.preventDefault()});$('nm').addEventListener('close',()=>{if(!known())askWho()});
 $('nx').onclick=()=>$('nm').close();$('nedit').onclick=()=>{$('ni').value=who;askWho()};
 // Sertifikat: bot beradigan klassik namuna bilan bir xil o'lchamlar
 function drawCert(){const c=document.createElement('canvas');c.width=1600;c.height=1131;const x=c.getContext('2d'),K='#1d2b4a',O='#b08a3e',Q='#5b6478',P='#fbf7ec',r=save.y10||{v:0,a:0};x.scale(.5,.5);
@@ -239,7 +244,7 @@ function drawCert(){const c=document.createElement('canvas');c.width=1600;c.heig
  [[850,r.v,'belgi/daqiqa'],[2350,r.a+'%','aniqlik']].forEach(([X,s,i])=>{w(X,1610,String(s),170,'700',K);w(X,1740,i,64,'400',Q)});
  st(1600,1680,235,28,.91,0,O);x.beginPath();x.arc(1600,1680,181,0,7);x.fillStyle=K;x.fill();x.lineWidth=8;x.strokeStyle=P;x.stroke();st(1600,1680,120,5,.4,-Math.PI/2,O);
  if(!save.cert){save.cert={v:Date.now()};store()}const d=new Date(save.cert.v);w(300,2010,`${d.getFullYear()}-yil ${d.getDate()}-${W('yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr')[d.getMonth()]}`,60,'400',Q,'left');return c.toDataURL('image/png')}
-function openCert(){if(done()<num)return;if(!who)return askWho();const i=$('cimg');i.src=drawCert();i.alt=`FastKeys sertifikati: ${who}`;$('cdl').hidden=!!tg;$('chow').textContent=tg?"Saqlash uchun rasmni bosib turing yoki ustida sichqonchaning o'ng tugmasini bosing.":'Rasmni saqlab yoki chop etib olishingiz mumkin.';$('cert').showModal()}
+function openCert(){if(done()<num)return;if(!known())return askWho();const i=$('cimg');i.src=drawCert();i.alt=`FastKeys sertifikati: ${who}`;$('cdl').hidden=!!tg;$('chow').textContent=tg?"Saqlash uchun rasmni bosib turing yoki ustida sichqonchaning o'ng tugmasini bosing.":'Rasmni saqlab yoki chop etib olishingiz mumkin.';$('cert').showModal()}
 $('copen').onclick=openCert;$('cx').onclick=()=>$('cert').close();$('cdl').onclick=()=>{const a=document.createElement('a');a.href=$('cimg').src;a.download='FastKeys-sertifikat.png';a.click()};
 const star='<svg class="star X" viewBox="0 0 24 24"><path d="M12 1l3.3 7.1 7.7.9-5.700 5.300 1.500 7.700L12 18.200 5.200 22l1.500-7.700L1 9l7.700-.9z"/></svg>';
 const stars=n=>`<span role="img" aria-label="3 dan ${n} yulduz" style="white-space:nowrap">`+[1,2,3].map(i=>star.replace('X',i<=n?'on':'')).join('')+'</span>';
@@ -289,8 +294,9 @@ function finish(){S.end=true;S.endAt=now();mark(null);$('hint').textContent='';c
  const rec=old&&v>old.v&&a>=92;
  if(l.id!=='weak'){save[l.id]={v:Math.max(a>=92||!old?v:0,old?.v||0),a:Math.max(a,old?.a||0),s:Math.max(n,old?.s||0),r:(old?.r||0)+1};store()}
  const bad=Object.entries(S.bad).sort((x,y)=>y[1]-x[1]).slice(0,5);
- const d=$('done');d.innerHTML=`<div class="row"><h2></h2>${stars(n)}</div><div class="big"><div><b>${v}</b><span>belgi/daqiqa</span></div><div><b>${Math.round(v/5)}</b><span>so'z/daqiqa</span></div><div><b>${a}%</b><span>aniqlik</span></div><div><b>${S.miss}</b><span>xato</span></div></div><p></p><div class="row"></div>`;
+ const d=$('done');d.innerHTML=`<div class="row"><h2></h2>${stars(n)}</div><div class="say"></div><div class="big"><div><b>${v}</b><span>belgi/daqiqa</span></div><div><b>${Math.round(v/5)}</b><span>so'z/daqiqa</span></div><div><b>${a}%</b><span>aniqlik</span></div><div><b>${S.miss}</b><span>xato</span></div></div><p></p><div class="row"></div>`;
  d.querySelector('h2').textContent=n===3?'Ajoyib natija':n===2?(l.exam?'Imtihondan o\'tdingiz':'Bosqich bajarildi'):'Yana bir marta urinib ko\'ring';
+ d.querySelector('.say').textContent=maqtov(n);
  d.querySelector('p').textContent=(rec?'Bu mashqdagi eng tez natijangiz. ':'')+(bad.length?"Ko'p xato qilingan tugmalar: "+bad.map(([c,k])=>`${lab(c.toUpperCase())} (${k})`).join(', ')+'. ':'Birorta ham xato yo\'q. ')+(n===1?(l.v?`O'tish uchun kamida ${l.v} belgi/daqiqa va ${need}% aniqlik kerak.`:'Sekinroq yozing: o\'tish uchun 92% aniqlik kerak.'):'')+(before<num&&done()===num?" Tabriklaymiz, 150 bosqichning hammasidan o'tdingiz!":'');
  const r=d.querySelectorAll('.row')[1],b=(t,f,c)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;if(c)e.className='go';r.append(e)};
  const nx=l.id==='weak'?null:L[L.indexOf(l)+1],again=()=>load(l,l.id==='weak'?weak(l.k):null);
@@ -341,15 +347,15 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>S.end||S.l.id==='warm'?{id:S.l.
 const start=d=>{const l=d?.id==='weak'?{id:'weak',n:d.n,d:d.d,k:d.k}:L.find(l=>l.id===d?.id);if(!l||(l.id==='weak'&&!d.text))return load(rec1());load(l,d.text);if(d.text){Object.assign(S,{pos:d.pos,miss:d.miss,bad:d.bad,err:d.err,el:d.el});draw();tick()}};
 hot?.ready?hot.ready(start):start(hot?.data);
 // Telegram ichida avval bulutdagi ism tekshiriladi (telegram funksiyasida)
-const inTg=/tgWebApp(Version|Platform|Data)=/.test(location.hash);if(!who&&!inTg)askWho();
+const inTg=/tgWebApp(Version|Platform|Data)=/.test(location.hash);if(!known()&&!inTg)askWho();
 // Telegram Mini App: skript faqat Telegram ichida yuklanadi
 function telegram(){tg=window.Telegram?.WebApp;if(!tg)return;const v=x=>tg.isVersionAtLeast(x);tg.ready();tg.expand();
  if(v('7.7'))tg.disableVerticalSwipes();
  const theme=()=>{root.dataset.theme=tg.colorScheme;const c=tg.colorScheme==='dark'?'#1b2226':'#53616a';if(v('6.9'))tg.setHeaderColor(c);if(v('6.1'))tg.setBackgroundColor(c)};theme();tg.onEvent('themeChanged',theme);
  const f=$('full');if(v('8.0')&&!['android','ios','android_x'].includes(tg.platform)){const sh=()=>f.hidden=tg.isFullscreen;sh();f.onclick=()=>{tg.requestFullscreen();f.blur()};tg.onEvent('fullscreenChanged',sh);tg.onEvent('fullscreenFailed',()=>f.hidden=true)}
- if(!v('6.9')){if(!who)askWho()}else if(who)tg.CloudStorage.setItem('km_ism',who);else{setTimeout(()=>{if(!who)askWho()},3e3);tg.CloudStorage.getItem('km_ism',(e,t)=>{if(who)return;const s=!e&&t?ism(t):'';if(s)setWho(s);else askWho()})}
+ if(!v('6.9')){if(!known())askWho()}else if(known())cloudWho();else{setTimeout(()=>{if(!known())askWho()},3e3);tg.CloudStorage.getItems(['km_ism','km_jins'],(e,t)=>{if(known())return;const s=who||ism(t?.km_ism||''),j=t?.km_jins;if(s&&(j==='a'||j==='e'))setWho(s,j);else{who=s;askWho()}})}
  if(v('6.9')){const got=(e,t)=>{if(e||!t)return;let c;try{c=JSON.parse(t)}catch{return}
   for(let [id,o] of Object.entries(c||{})){if(Array.isArray(o))o={v:o[0],a:o[1],s:o[2],r:o[3]};const m=save[id];save[id]=m?{v:Math.max(m.v||0,o.v||0),a:Math.max(m.a||0,o.a||0),s:Math.max(m.s||0,o.s||0),r:Math.max(m.r||0,o.r||0)}:o}
   store();if(!S.pos&&!S.miss&&!S.end&&S.l.id!=='warm'&&S.l.id!=='weak')load(rec1());else list()};tg.CloudStorage.getItem('km_v2',(e,t)=>t?got(e,t):tg.CloudStorage.getItem('km_v1',got))}}
-if(inTg){const j=document.createElement('script');j.src='https://telegram.org/js/telegram-web-app.js';j.onload=telegram;j.onerror=()=>{if(!who)askWho()};document.head.append(j)}
+if(inTg){const j=document.createElement('script');j.src='https://telegram.org/js/telegram-web-app.js';j.onload=telegram;j.onerror=()=>{if(!known())askWho()};document.head.append(j)}
 }</script></body></html>
